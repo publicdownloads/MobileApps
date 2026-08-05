@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#12131c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Block Out — Color Sort Puzzle</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <header class="hud">
+    <button class="icon" id="btn-menu" aria-label="Menu">&#9776;</button>
+    <div class="hud-center">
+      <div class="level-label">Level <span id="level-num">1</span></div>
+      <div class="sub"><span id="blocks-left">0</span> blocks left</div>
+    </div>
+    <div class="timer" id="timer">0:00</div>
+  </header>
+
+  <div class="stage">
+    <canvas id="board"></canvas>
+  </div>
+
+  <footer class="tools">
+    <button class="tool" id="btn-undo"><span class="glyph">&#8630;</span><span class="cap">Undo</span></button>
+    <button class="tool" id="btn-hint"><span class="glyph">&#128161;</span><span class="cap">Hint</span></button>
+    <button class="tool" id="btn-restart"><span class="glyph">&#8635;</span><span class="cap">Restart</span></button>
+  </footer>
+
+  <!-- ---------- Win overlay ---------- -->
+  <div class="overlay hidden" id="overlay-win">
+    <div class="panel">
+      <div class="stars" id="win-stars"><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span></div>
+      <h2>Level Cleared</h2>
+      <div class="stat-row">
+        <div class="stat"><b id="win-time">0:00</b><small>Time</small></div>
+        <div class="stat"><b id="win-best">0:00</b><small>Best</small></div>
+        <div class="stat"><b id="win-par">0:00</b><small>Par</small></div>
+      </div>
+      <button class="primary" id="btn-next">Next Level</button>
+      <button class="ghost" id="btn-replay">Replay</button>
+    </div>
+  </div>
+
+  <!-- ---------- Menu overlay ---------- -->
+  <div class="overlay hidden" id="overlay-menu">
+    <div class="panel wide">
+      <h2>Block Out</h2>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="levels">Levels</button>
+        <button class="tab" data-tab="settings">Settings</button>
+        <button class="tab" data-tab="howto">How to play</button>
+      </div>
+
+      <section class="tab-body" data-body="levels">
+        <div class="jump">
+          <label for="jump-input">Jump to level</label>
+          <div class="jump-row">
+            <input id="jump-input" type="number" min="1" max="999" value="1" inputmode="numeric">
+            <button class="primary small" id="btn-jump">Go</button>
+          </div>
+          <p class="hint-text">Levels are generated from their number, so level 47 is always the same puzzle &mdash; and always solvable.</p>
+        </div>
+        <div class="level-grid" id="level-grid"></div>
+      </section>
+
+      <section class="tab-body hidden" data-body="settings">
+        <label class="switch"><input type="checkbox" id="set-sound" checked><span>Sound effects</span></label>
+        <label class="switch"><input type="checkbox" id="set-haptics" checked><span>Vibration</span></label>
+        <label class="switch"><input type="checkbox" id="set-glyphs"><span>Color-blind symbols</span></label>
+        <label class="switch"><input type="checkbox" id="set-motion"><span>Reduce motion</span></label>
+        <label class="switch"><input type="checkbox" id="set-tap" checked><span>Tap to exit (when unambiguous)</span></label>
+        <button class="ghost danger" id="btn-reset">Reset all progress</button>
+      </section>
+
+      <section class="tab-body hidden" data-body="howto">
+        <ul class="howto">
+          <li><b>Drag a block</b> anywhere &mdash; it follows your finger in both directions at once, so it can round corners in one go, and stays where you leave it.</li>
+          <li>Drag it into a <b>gate of its own color</b> that is wide enough and it leaves the board.</li>
+          <li><b>Every gate has a limit</b> &mdash; the number on it is how many more blocks it will take. At zero it shuts for good.</li>
+          <li>When a color has two gates, <b>how you split the blocks between them matters</b>. Fill one too early and the blocks that could only reach it are stranded.</li>
+          <li>Clear every block to finish the level.</li>
+          <li><b>Locked blocks</b> show a number &mdash; they stay put until that many blocks have been cleared.</li>
+          <li><b>Dashed patches</b> pop up a fresh batch of blocks, once, the moment the whole patch is uncovered.</li>
+          <li>Every level is generated so it can be finished &mdash; but a wrong gate choice really can strand a color. You'll be told when it happens. Undo and restart are there.</li>
+        </ul>
+      </section>
+
+      <button class="primary" id="btn-close-menu">Back to game</button>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+</div>
+
+<script src="js/rng.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/generator.js"></script>
+<script src="js/game.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

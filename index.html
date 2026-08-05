@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f17">
+<meta name="description" content="Projects and experiments.">
+<title>Projects</title>
+
+<link rel="icon" href="blockout/icons/icon-192.png">
+
+<style>
+  /* ---------------------------------------------------------------
+     Everything is in this one file on purpose: a landing page should
+     never depend on a build step or a CDN that might go down.
+     --------------------------------------------------------------- */
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg-0:   #0e0f17;
+    --bg-1:   #171927;
+    --card:   #1c1f30;
+    --card-2: #232741;
+    --ink:    #eef1fb;
+    --ink-2:  #9aa2c0;
+    --line:   rgba(255,255,255,.09);
+    --accent: #5b8cff;
+    --accent-2: #7b5bff;
+    --live:   #3fcf72;
+    --wip:    #ffc233;
+    --idea:   #9aa2c0;
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:
+      radial-gradient(120% 70% at 50% -10%, #262b4d 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg-0) 0%, #141626 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    line-height: 1.6;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: clamp(32px, 7vw, 80px) clamp(18px, 5vw, 32px) 64px; }
+
+  /* ---------------- header ---------------- */
+
+  header { margin-bottom: clamp(32px, 6vw, 56px); }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(30px, 7vw, 46px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, #fff 20%, #9db4ff 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .tagline { margin: 0; color: var(--ink-2); font-size: clamp(15px, 2.4vw, 17px); max-width: 52ch; }
+
+  /* ---------------- grid ---------------- */
+
+  h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--ink-2);
+    margin: 44px 0 16px;
+    font-weight: 700;
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: linear-gradient(170deg, var(--card-2), var(--card));
+    text-decoration: none;
+    color: inherit;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  a.card:hover, a.card:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgba(123,146,255,.5);
+    box-shadow: 0 14px 34px rgba(0,0,0,.42);
+    outline: none;
+  }
+  a.card:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,140,255,.35); }
+
+  .card.soon { opacity: .62; }
+
+  /* mini board thumbnail, echoing the game's blocks */
+  .thumb {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    width: 68px;
+    padding: 7px;
+    border-radius: 12px;
+    background: rgba(0,0,0,.28);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .thumb i { display: block; aspect-ratio: 1; border-radius: 3px; background: #333a55; }
+  .thumb i.r { background: #ff5568; } .thumb i.b { background: #4d8dff; }
+  .thumb i.g { background: #3fcf72; } .thumb i.y { background: #ffc233; }
+  .thumb i.p { background: #a96bff; } .thumb i.c { background: #2fd6c6; }
+  .thumb i.o { background: #ff8a3c; }
+
+  .card h3 { margin: 0 0 4px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .card p  { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+  .body { flex: 1; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag {
+    font-size: 11px; letter-spacing: .03em;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(255,255,255,.07); color: var(--ink-2);
+  }
+
+  .status {
+    position: absolute; top: 16px; right: 16px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .status.live { color: var(--live); }
+  .status.wip  { color: var(--wip); }
+  .status.idea { color: var(--idea); }
+
+  .go { font-size: 13px; font-weight: 600; color: #a9c0ff; }
+  .go::after { content: " →"; transition: opacity .18s ease; }
+
+  footer {
+    margin-top: 64px; padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2); font-size: 13px;
+  }
+  footer a { color: #a9c0ff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    a.card { transition: none; }
+    a.card:hover { transform: none; }
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Projects</h1>
+    <p class="tagline">
+      Things I have built. Everything here runs in the browser with no install,
+      no account and no tracking.
+    </p>
+  </header>
+
+  <main>
+    <h2>Live</h2>
+    <ul class="grid">
+
+      <!-- ===== Block Out — the real one ===================================
+           To add a project, copy one <li> block and edit it.
+           Use <a class="card" href="..."> for something playable,
+           or <li class="card soon"> for a placeholder.
+      ================================================================= -->
+      <li>
+        <a class="card" href="blockout/index.html">
+          <span class="status live">Live</span>
+          <div class="thumb" aria-hidden="true">
+            <i class="r"></i><i class="b"></i><i></i><i class="g"></i>
+            <i class="y"></i><i></i><i class="p"></i><i class="c"></i>
+            <i></i><i class="o"></i><i class="b"></i><i></i>
+            <i class="g"></i><i></i><i class="r"></i><i class="y"></i>
+          </div>
+          <div class="body">
+            <h3>Block Out</h3>
+            <p>
+              A colour-sort block puzzle. Drag blocks out through matching gates
+              before they fill up. Endless levels, generated so that every one of
+              them is provably solvable.
+            </p>
+            <div class="tags">
+              <span class="tag">Puzzle</span>
+              <span class="tag">Canvas</span>
+              <span class="tag">Works offline</span>
+            </div>
+          </div>
+          <span class="go">Play</span>
+        </a>
+      </li>
+
+    </ul>
+
+    <h2>In progress</h2>
+    <ul class="grid">
+
+      <li>
+        <div class="card soon">
+          <span class="status wip">Building</span>
+          <div class="thumb" aria-hidden="true">
+            <i class="c"></i><i></i><i class="c"></i><i></i>
+            <i></i><i class="c"></i><i></i><i class="c"></i>
+            <i class="c"></i><i></i><i class="c"></i><i></i>
+            <i></i><i class="c"></i><i></i><i class="c"></i>
+          </div>
+          <div class="body">
+            <h3>Project Two</h3>
+            <p>Placeholder. Replace this description with what the project does.</p>
+            <div class="tags"><span class="tag">Tag</span><span class="tag">Tag</span></div>
+          </div>
+          <span class="go" style="color:var(--ink-2)">Not ready yet</span>
+        </div>
+      </li>
+
+      <li>
+        <div class="card soon">
+          <span class="status wip">Building</span>
+          <div class="thumb" aria-hidden="true">
+            <i class="p"></i><i class="p"></i><i></i><i></i>
+            <i class="p"></i><i></i><i></i><i class="y"></i>
+            <i></i><i></i><i class="y"></i><i class="y"></i>
+            <i></i><i class="y"></i><i></i><i></i>
+          </div>
+          <div class="body">
+            <h3>Project Three</h3>
+            <p>Placeholder. Replace this description with what the project does.</p>
+            <div class="tags"><span class="tag">Tag</span></div>
+          </div>
+          <span class="go" style="color:var(--ink-2)">Not ready yet</span>
+        </div>
+      </li>
+
+    </ul>
+
+    <h2>Planned</h2>
+    <ul class="grid">
+
+      <li>
+        <div class="card soon">
+          <span class="status idea">Idea</span>
+          <div class="thumb" aria-hidden="true">
+            <i></i><i class="o"></i><i></i><i></i>
+            <i class="o"></i><i class="o"></i><i></i><i></i>
+            <i></i><i class="o"></i><i class="o"></i><i></i>
+            <i></i><i></i><i class="o"></i><i></i>
+          </div>
+          <div class="body">
+            <h3>Project Four</h3>
+            <p>Placeholder for something not started yet.</p>
+            <div class="tags"><span class="tag">Tag</span></div>
+          </div>
+          <span class="go" style="color:var(--ink-2)">Planned</span>
+        </div>
+      </li>
+
+      <li>
+        <div class="card soon">
+          <span class="status idea">Idea</span>
+          <div class="thumb" aria-hidden="true">
+            <i class="g"></i><i></i><i></i><i class="g"></i>
+            <i></i><i class="r"></i><i class="r"></i><i></i>
+            <i></i><i class="r"></i><i class="r"></i><i></i>
+            <i class="g"></i><i></i><i></i><i class="g"></i>
+          </div>
+          <div class="body">
+            <h3>Project Five</h3>
+            <p>Placeholder for something not started yet.</p>
+            <div class="tags"><span class="tag">Tag</span></div>
+          </div>
+          <span class="go" style="color:var(--ink-2)">Planned</span>
+        </div>
+      </li>
+
+    </ul>
+  </main>
+
+  <footer>
+    Built with plain HTML, CSS and JavaScript &mdash; no frameworks, no build step.
+    <br>
+    Source on <a href="https://github.com/publicdownloads/MobileApps/">GitHub</a>.
+  </footer>
+
+</div>
+</body>
+</html>
